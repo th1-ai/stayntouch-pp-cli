@@ -1,0 +1,47 @@
+{
+  "manifest_version": "0.3",
+  "name": "stayntouch-connect-pp-mcp",
+  "display_name": "Stayntouch Connect",
+  "version": "4.2.2",
+  "description": "Stayntouch Connect API surface as MCP tools.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/stayntouch-connect-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/stayntouch-connect-pp-mcp",
+      "args": [],
+      "env": {
+        "STAYNTOUCH_CONNECT_CLIENT_ID": "${user_config.stayntouch_connect_client_id}",
+        "STAYNTOUCH_CONNECT_CLIENT_SECRET": "${user_config.stayntouch_connect_client_secret}"
+      }
+    }
+  },
+  "user_config": {
+    "stayntouch_connect_client_id": {
+      "type": "string",
+      "title": "STAYNTOUCH_CONNECT_CLIENT_ID",
+      "description": "Sets STAYNTOUCH_CONNECT_CLIENT_ID for the Stayntouch Connect MCP server.",
+      "sensitive": true,
+      "required": true
+    },
+    "stayntouch_connect_client_secret": {
+      "type": "string",
+      "title": "STAYNTOUCH_CONNECT_CLIENT_SECRET",
+      "description": "Sets STAYNTOUCH_CONNECT_CLIENT_SECRET for the Stayntouch Connect MCP server.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

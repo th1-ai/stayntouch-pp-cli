@@ -1,0 +1,5 @@
+{
+  "descriptions": {
+    "reservations_check-out_post-reservations-by-id": "Check out a reservation, transitioning it from in-house to checked-out and triggering folio close-out. Required: id (reservation identifier, path). The reservation must be in-house with a zero or settled balance; outstanding charges typically need to be settled or routed first via bills/posting-accounts. Returns HTTP 200 on success. Prefer this over reservations_update for the standard departure flow; agents reconciling end-of-day should pair this with audit reconcile to catch reservations missing payment."
+  }
+}

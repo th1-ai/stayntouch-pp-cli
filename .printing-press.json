@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-05-11T09:19:08.532252Z",
+  "printing_press_version": "4.2.2",
+  "api_name": "stayntouch",
+  "display_name": "Stayntouch Connect",
+  "cli_name": "stayntouch-pp-cli",
+  "owner": "piersthackray",
+  "printer": "PiersThackray",
+  "printer_name": "DigiGrowthAgency",
+  "spec_path": "/Users/piers/printing-press/.runstate/claude-cloudbeds-17ed6b99/runs/20260511-092355/spec.yaml",
+  "spec_format": "openapi3",
+  "spec_checksum": "sha256:8d49c925b6365b8e3ee16e5c06d3ef136c2fecfbdd40cbbd3ae5abbe3323b2cd",
+  "run_id": "20260511-092355",
+  "mcp_binary": "stayntouch-connect-pp-mcp",
+  "mcp_tool_count": 152,
+  "mcp_ready": "full",
+  "api_version": "v2",
+  "auth_type": "bearer_token",
+  "auth_env_vars": [
+    "STAYNTOUCH_CONNECT_CLIENT_ID",
+    "STAYNTOUCH_CONNECT_CLIENT_SECRET"
+  ],
+  "novel_features": [
+    {
+      "name": "Blocked arrivals alert",
+      "command": "desk blocked-arrivals",
+      "description": "List today's arrivals whose assigned room is not yet inspected. Exits non-zero if any."
+    },
+    {
+      "name": "Rate push with dry-run diff",
+      "command": "rates push",
+      "description": "Push rate amounts from a CSV; --dry-run prints diff against current values (changed / no-op / new) without writing."
+    },
+    {
+      "name": "Restriction precedence resolver",
+      "command": "restrictions effective",
+      "description": "For a given date and rate, walks the 5 restriction scopes (house, rate-type, rate, room-type, room-rate) and returns the winning rule plus its source scope."
+    },
+    {
+      "name": "Night audit reconciliation",
+      "command": "audit reconcile",
+      "description": "Cross-table exception report: no-shows, in-house with no room charge, comp without comment, payment/folio mismatches. Exits non-zero on any exception."
+    },
+    {
+      "name": "Webhook backfill change feed",
+      "command": "reservations changed",
+      "description": "Emit reservations modified since the last cursor as JSONL, advancing the cursor on success. Designed to backfill missed webhook events."
+    },
+    {
+      "name": "Rate calendar grid",
+      "command": "rates calendar",
+      "description": "Pivot rate amounts into a date x rate-plan matrix for an ANSI table or JSON matrix."
+    },
+    {
+      "name": "Occupancy / ADR / RevPAR series",
+      "command": "analytics kpi",
+      "description": "Compute nightly occupancy, ADR, and RevPAR from local reservations and bills as a CSV or JSON time series."
+    },
+    {
+      "name": "Stale unsettled folios",
+      "command": "bills stale",
+      "description": "List folios for reservations checked out more than N hours ago with non-zero balance. Exits non-zero on count \u003e 0."
+    }
+  ]
+}
