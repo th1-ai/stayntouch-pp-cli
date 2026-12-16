@@ -7,15 +7,12 @@ import (
 	"context"
 	"fmt"
 	"os/exec"
-	"sort"
-	"strconv"
-	"strings"
 
 	mcplib "github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 )
 
-func shellOutToCLI(cliPath func() (string, error), commandPath []string) server.ToolHandlerFunc {
+func shellOutToCLI(cliPath func() (string, error), commandPath []string, params mcpToolParams) server.ToolHandlerFunc {
 	lookupPath, lookupErr := cliPath()
 	prefixArgs := append([]string{}, commandPath...)
 	return func(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToolResult, error) {
@@ -23,11 +20,11 @@ func shellOutToCLI(cliPath func() (string, error), commandPath []string) server.
 			return mcplib.NewToolResultError(fmt.Sprintf("companion CLI binary not found: %v\nTried sibling lookup, STAYNTOUCH_CONNECT_CLI_PATH env var, and PATH.", lookupErr)), nil
 		}
 		args := req.GetArguments()
-		finalArgs := append([]string{}, prefixArgs...)
-		finalArgs = append(finalArgs, cliArgsFromMCP(args)...)
-		if raw, _ := args["args"].(string); strings.TrimSpace(raw) != "" {
-			finalArgs = append(finalArgs, splitShellArgs(raw)...)
+		cliArgs, err := params.cliArgs(args, splitShellArgs)
+		if err != nil {
+			return mcplib.NewToolResultError(err.Error()), nil
 		}
+		finalArgs := append(append([]string{}, prefixArgs...), cliArgs...)
 		cmd := exec.CommandContext(ctx, lookupPath, finalArgs...)
 		out, err := cmd.CombinedOutput()
 		if err != nil {
@@ -35,46 +32,6 @@ func shellOutToCLI(cliPath func() (string, error), commandPath []string) server.
 		}
 		return mcplib.NewToolResultText(string(out)), nil
 	}
-}
-
-func cliArgsFromMCP(args map[string]any) []string {
-	keys := make([]string, 0, len(args))
-	for k := range args {
-		if k != "args" {
-			keys = append(keys, k)
-		}
-	}
-	sort.Strings(keys)
-
-	var out []string
-	for _, k := range keys {
-		v := args[k]
-		switch tv := v.(type) {
-		case bool:
-			if tv {
-				out = append(out, "--"+k)
-			}
-		case float64:
-			out = append(out, "--"+k, strconv.FormatFloat(tv, 'f', -1, 64))
-		case string:
-			if tv != "" {
-				out = append(out, "--"+k, tv)
-			}
-		case []any:
-			if len(tv) > 0 {
-				parts := make([]string, 0, len(tv))
-				for _, item := range tv {
-					parts = append(parts, fmt.Sprintf("%v", item))
-				}
-				out = append(out, "--"+k, strings.Join(parts, ","))
-			}
-		default:
-			if v != nil {
-				out = append(out, "--"+k, fmt.Sprintf("%v", v))
-			}
-		}
-	}
-	return out
 }
 
 // splitShellArgs whitespace-splits with double-quoted-token preservation.
